@@ -10,17 +10,16 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import org.lwjgl.glfw.GLFW;
 
-public class Slider
-        extends Button {
+public class Slider extends Button {
     private final Number min;
     private final Number max;
     private final double difference;
 
     public Setting<Number> setting;
 
+    private final StringBuilder input = new StringBuilder();
     private boolean dragging;
     private boolean isListening = false;
-    private String input = "";
 
     public Slider(Setting<Number> setting) {
         super(setting.getName());
@@ -46,8 +45,10 @@ public class Slider
     @Override
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         if (this.isHovering(mouseX, mouseY) && mouseButton == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-            isListening = true;
-            input = String.valueOf(setting.getValue());
+            isListening = !isListening;
+            if (isListening) dragging = false;
+            input.setLength(0);
+            input.append(setting.getValue());
             return;
         }
 
@@ -66,13 +67,16 @@ public class Slider
         if (!isListening) return;
 
         for (char c : typedChar.toCharArray()) {
-            if (Character.isDigit(c)) {
-                input += c;
-            } else if (c == '-' && input.isEmpty() && min.doubleValue() < 0) {
-                input += c;
-            } else if (c == '.' && !(setting.getValue() instanceof Integer) && !input.contains(".")) {
-                input += c;
+            if (canAppend(c)) {
+                input.append(Character.toLowerCase(c));
             }
+        }
+    }
+
+    @Override
+    public void mouseReleased(int mouseX, int mouseY, int releaseButton) {
+        if (releaseButton == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            dragging = false;
         }
     }
 
@@ -81,41 +85,54 @@ public class Slider
         if (!isListening) return;
 
         switch (key) {
-            case GLFW.GLFW_KEY_ENTER:
-            case GLFW.GLFW_KEY_KP_ENTER:
-                enterNumber();
-                break;
-
-            case GLFW.GLFW_KEY_BACKSPACE:
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> enterNumber();
+            case GLFW.GLFW_KEY_BACKSPACE -> {
                 if (!input.isEmpty()) {
-                    input = input.substring(0, input.length() - 1);
+                    input.setLength(Math.max(input.length() - 1, 0));
                 }
-                break;
-
-            case GLFW.GLFW_KEY_ESCAPE:
+            }
+            case GLFW.GLFW_KEY_ESCAPE -> {
                 isListening = false;
-                input = "";
-                break;
+                input.setLength(0);
+            }
         }
+    }
+
+    private boolean canAppend(char c) {
+        String text = input.toString().toLowerCase();
+        int exponent = text.indexOf('e');
+        char last = text.isEmpty() ? 0 : text.charAt(text.length() - 1);
+
+        if (Character.isDigit(c)) return true;
+
+        return switch (c) {
+            case '-' -> (text.isEmpty() && min.doubleValue() < 0) || last == 'e';
+            case '.' -> !(setting.getValue() instanceof Integer) && !text.contains(".") && exponent == -1;
+            case 'e' -> exponent == -1 && Character.isDigit(last);
+            default -> false;
+        };
     }
 
     private void enterNumber() {
         try {
-            if (input.isEmpty() || input.equals("-") || input.equals(".")) {
+            String input = this.input.toString();
+            if (this.input.isEmpty() || input.equals("-") || input.equals(".")) {
                 return;
             }
 
             if (setting.getValue() instanceof Integer) {
-                int value = Integer.parseInt(input);
-                value = Math.max(min.intValue(), Math.min(max.intValue(), value));
-                setting.setValue(value);
+                double value = Double.parseDouble(input);
+
+                if (!Double.isFinite(value) || value != Math.rint(value)) return;
+
+                setting.setValue((int) Math.clamp(value, min.doubleValue(), max.doubleValue()));
 
             } else if (setting.getValue() instanceof Float) {
                 float value = Float.parseFloat(input);
 
                 if (!Float.isFinite(value)) return;
 
-                value = Math.max(min.floatValue(), Math.min(max.floatValue(), value));
+                value = Math.clamp(value, min.floatValue(), max.floatValue());
 
                 setting.setValue(value);
 
@@ -124,14 +141,13 @@ public class Slider
 
                 if (!Double.isFinite(value)) return;
 
-                value = Math.max(min.doubleValue(), Math.min(max.doubleValue(), value));
+                value = Math.clamp(value, min.doubleValue(), max.doubleValue());
 
                 setting.setValue(value);
             }
 
             isListening = false;
-            input = "";
-
+            this.input.setLength(0);
         } catch (NumberFormatException ignored) {
             // Keep listening so the input can be corrected.
         }
@@ -155,11 +171,6 @@ public class Slider
     }
 
     private void dragSetting(int mouseX, int mouseY) {
-        if (!isListening && this.isHovering(mouseX, mouseY) && GLFW.glfwGetMouseButton(mc.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) != 1) {
-            this.dragging = false;
-            return;
-        }
-
         if (this.dragging) {
             this.setSettingFromX(mouseX);
         }
