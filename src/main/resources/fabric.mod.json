@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "oyvey",
+  "version": "${version}",
+  "name": "oyvey-ported",
+  "description": "free and opensource client base",
+  "authors": [
+    "keplerqq",
+    "3arthqu4ke",
+    "alpha432",
+    "cattyn"
+  ],
+  "contact": {
+    "repo": "https://github.com/mioclient/oyvey-ported"
+  },
+  "license": "GPL-3.0-only",
+  "environment": "client",
+  "accessWidener": "oyvey.accesswidener",
+  "entrypoints": {
+    "client": [
+      "me.alpha432.oyvey.OyVey"
+    ],
+    "main": [
+      "me.alpha432.oyvey.OyVey"
+    ]
+  },
+  "mixins": [
+    "oyvey.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}

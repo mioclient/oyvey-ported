@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "me.alpha432.oyvey.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "network.MixinConnection"
+  ],
+  "client": [
+    "entity.MixinAbstractClientPlayer",
+    "entity.MixinClientPlayerEntity",
+    "input.MixinKeyboardHandler",
+    "input.MixinMouseHandler",
+    "world.MixinLiquidBlock",
+    "network.MixinClientPacketListener",
+    "render.MixinAvatarRenderer",
+    "render.MixinChatComponent",
+    "render.MixinDeltaTrackerTimer",
+    "render.MixinLevelRenderer",
+    "render.gui.MixinCommandSuggestions",
+    "render.gui.MixinGui"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
