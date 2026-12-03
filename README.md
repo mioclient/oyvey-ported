@@ -25,4 +25,4 @@ This project is based on source code from the following repositories:
 
 ## 👨‍💻 Author
 
-* **Module Porting & Integration:** [Your Nickname / Your Name]
+* **Module Porting & Integration:** [keplerqq]
