@@ -23,7 +23,7 @@ Open **HUD Editor** and enable **ArrayList** in the **Hud** panel. Drag the list
 
 ### Building
 
-Use Java 21 and run `.\gradlew-safe.bat remapJar` on Windows. The installable mod is `build/libs/oyvey-1.2.1.jar`.
+Use Java 21 and run `gradlew-safe.bat --offline remapJar` on Windows. The mod is `build/libs/oyvey-1.2.1.jar`.
 
 ## Credits
 
