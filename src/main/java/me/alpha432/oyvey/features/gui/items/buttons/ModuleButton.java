@@ -77,8 +77,7 @@ public class ModuleButton
         super.mouseClicked(mouseX, mouseY, mouseButton);
         if (!this.items.isEmpty()) {
             if (mouseButton == 1 && this.isHovering(mouseX, mouseY)) {
-                this.subOpen = !this.subOpen;
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
+                toggleSettings();
             }
             if (this.subOpen) {
                 for (Item item : this.items) {
@@ -137,6 +136,11 @@ public class ModuleButton
 
     public Module getModule() {
         return this.module;
+    }
+
+    public void toggleSettings() {
+        this.subOpen = !this.subOpen;
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
     }
 
     @Override

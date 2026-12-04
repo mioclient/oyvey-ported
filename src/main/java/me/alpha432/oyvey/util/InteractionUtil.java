@@ -1,5 +1,9 @@
 package me.alpha432.oyvey.util;
 
+import me.alpha432.oyvey.OyVey;
+import me.alpha432.oyvey.util.inventory.InventoryUtil;
+import me.alpha432.oyvey.util.inventory.Result;
+import me.alpha432.oyvey.util.models.Angles;
 import me.alpha432.oyvey.util.traits.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -95,6 +99,41 @@ public class InteractionUtil implements Util {
         for (Direction d : Direction.values())
             if (!mc.level.getBlockState(pos.offset(d.getUnitVec3i())).canBeReplaced()) return d;
         return null;
+    }
+
+    public static BlockHitResult placementHit(BlockPos pos, boolean airPlace) {
+        Direction support = calcSide(pos);
+        if (support != null) return blockFace(pos.relative(support), support.getOpposite());
+        return airPlace ? blockFace(pos, Direction.UP) : null;
+    }
+
+    public static BlockHitResult blockFace(BlockPos pos, Direction face) {
+        return new BlockHitResult(Vec3.atCenterOf(pos).relative(face, 0.5), face, pos, false);
+    }
+
+    public static boolean canReach(Vec3 location) {
+        double reach = mc.player.blockInteractionRange();
+        return mc.player.getEyePosition().distanceToSqr(location) <= reach * reach;
+    }
+
+    public static boolean useBlock(Result item, BlockHitResult hit, boolean rotate, boolean swing) {
+        if (!item.found() || hit == null || !canReach(hit.getLocation())) return false;
+        int selected = InventoryUtil.selected();
+        if (!InventoryUtil.swap(item)) return false;
+        try {
+            if (rotate) {
+                Angles angles = Angles.pos(hit.getLocation());
+                OyVey.rotationManager.sendDuplicate(angles.yRot(), angles.xRot());
+            }
+            InteractionResult result = mc.gameMode.useItemOn(mc.player, item.hand(), hit);
+            if (swing && result instanceof InteractionResult.Success success
+                    && success.swingSource() == InteractionResult.SwingSource.CLIENT) {
+                mc.player.swing(item.hand());
+            }
+            return result.consumesAction();
+        } finally {
+            InventoryUtil.swapBack(item, selected);
+        }
     }
 
     public static double getBlockBreakingSpeed(int slot, BlockPos pos) {

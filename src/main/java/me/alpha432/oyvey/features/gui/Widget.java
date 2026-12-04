@@ -172,6 +172,16 @@ public class Widget
         return this.open;
     }
 
+    public void setOpen(boolean open) {
+        this.open = open;
+    }
+
+    public boolean contains(int mouseX, int mouseY) {
+        return isHovering(mouseX, mouseY) || (open
+                && mouseX >= x && mouseX <= x + width
+                && mouseY >= y && mouseY <= y + height + getTotalItemHeight());
+    }
+
     public final List<Item> getItems() {
         return this.items;
     }

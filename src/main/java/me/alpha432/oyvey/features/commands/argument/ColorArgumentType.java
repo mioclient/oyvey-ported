@@ -26,7 +26,6 @@ public final class ColorArgumentType implements ArgumentType<Color> {
         String value = reader.getRemaining();
         reader.setCursor(reader.getTotalLength());
 
-        // if input begins with "#" its a hex color
         if (value.startsWith("#")) {
             int color;
             if (value.length() == 4) {

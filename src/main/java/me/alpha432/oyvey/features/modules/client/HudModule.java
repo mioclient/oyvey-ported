@@ -11,6 +11,8 @@ import me.alpha432.oyvey.util.render.RenderUtil;
 import net.minecraft.client.gui.screens.ChatScreen;
 import org.joml.Vector2f;
 
+import static org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT;
+
 public abstract class HudModule extends Module {
     public final Setting<Vector2f> pos = vec2f("Position", 0.5f, 0.5f);
 
@@ -45,15 +47,16 @@ public abstract class HudModule extends Module {
 
     @Subscribe
     public void onMouse(MouseInputEvent e) {
-        if (!(mc.screen instanceof HudEditorScreen) || nullCheck()) return;
+        if (!(mc.screen instanceof HudEditorScreen editor) || nullCheck() || e.getButton() != GLFW_MOUSE_BUTTON_LEFT) return;
 
         if (e.getAction() == 0) {
             button = false;
             dragging = false;
-            HudEditorScreen.getInstance().currentDragging = null;
+            if (editor.currentDragging == this) editor.currentDragging = null;
         }
 
-        if (e.getAction() == 1 && isHovering()) {
+        if (e.getAction() == 1 && isHovering()
+                && editor.getComponents().stream().noneMatch(panel -> panel.contains(getMouseX(), getMouseY()))) {
             button = true;
         }
     }
@@ -73,13 +76,13 @@ public abstract class HudModule extends Module {
             }
 
             if (dragging) {
-                float finalX = Math.min(Math.max(getMouseX() - dragX, 0),
-                        mc.getWindow().getGuiScaledWidth() - width);
-                float finalY = Math.min(Math.max(getMouseY() - dragY, 0),
-                        mc.getWindow().getGuiScaledHeight() - height);
+                float finalX = Math.clamp(getMouseX() - dragX, 0, Math.max(0, mc.getWindow().getGuiScaledWidth() - width));
+                float finalY = Math.clamp(getMouseY() - dragY, 0, Math.max(0, mc.getWindow().getGuiScaledHeight() - height));
 
                 pos.setValue(new Vector2f(finalX, finalY)
                         .div(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
+                x = getX();
+                y = getY();
             }
         } else {
             dragging = false;
@@ -123,10 +126,12 @@ public abstract class HudModule extends Module {
     }
 
     public boolean isHovering() {
+        return isHovering(getMouseX(), getMouseY());
+    }
+
+    public boolean isHovering(int mouseX, int mouseY) {
         float x = getX();
         float y = getY();
-        int mouseX = getMouseX();
-        int mouseY = getMouseY();
 
         return mouseX >= x - 1 && mouseX <= x + width + 1 &&
                 mouseY >= y - 1 && mouseY <= y + height + 1;

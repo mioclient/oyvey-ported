@@ -166,7 +166,6 @@ public class RenderUtil implements Util {
         Layers.quads().draw(bufferBuilder.buildOrThrow());
     }
 
-    // 3d
     public static void drawBoxFilled(PoseStack stack, AABB box, Color c) {
         float minX = (float) (box.minX - mc.getEntityRenderDispatcher().camera.position().x());
         float minY = (float) (box.minY - mc.getEntityRenderDispatcher().camera.position().y());

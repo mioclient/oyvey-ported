@@ -9,6 +9,8 @@
   "client": [
     "entity.MixinAbstractClientPlayer",
     "entity.MixinClientPlayerEntity",
+    "entity.MixinEntity",
+    "entity.MixinFishingHook",
     "input.MixinKeyboardHandler",
     "input.MixinMouseHandler",
     "world.MixinLiquidBlock",
@@ -18,6 +20,7 @@
     "render.MixinDeltaTrackerTimer",
     "render.MixinLevelRenderer",
     "render.gui.MixinCommandSuggestions",
+    "render.gui.MixinAbstractSignEditScreen",
     "render.gui.MixinGui"
   ],
   "injectors": {

@@ -149,7 +149,6 @@ public class Slider extends Button {
             isListening = false;
             this.input.setLength(0);
         } catch (NumberFormatException ignored) {
-            // Keep listening so the input can be corrected.
         }
     }
 

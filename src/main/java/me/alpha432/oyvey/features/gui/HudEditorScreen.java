@@ -29,6 +29,7 @@ public class HudEditorScreen extends Screen {
 
     private void load() {
         Widget hud = new Widget("Hud", 50, 50, true);
+        hud.setWidth(156);
         OyVey.moduleManager.stream()
                 .filter(m -> m.getCategory() == Module.Category.HUD && !m.hidden)
                 .map(ModuleButton::new)
@@ -45,6 +46,19 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        if (click.button() == 1) {
+            for (Widget panel : this.components) {
+                if (panel.contains((int) click.x(), (int) click.y())) break;
+                for (var item : panel.getItems()) {
+                    if (item instanceof ModuleButton button && button.getModule() instanceof HudModule hud
+                            && hud.isEnabled() && hud.isHovering((int) click.x(), (int) click.y())) {
+                        panel.setOpen(true);
+                        button.toggleSettings();
+                        return true;
+                    }
+                }
+            }
+        }
         this.components.forEach(component -> component.mouseClicked((int) click.x(), (int) click.y(), click.button()));
         return super.mouseClicked(click, doubled);
     }
@@ -82,7 +96,7 @@ public class HudEditorScreen extends Screen {
         return false;
     }
 
-    @Override // ignore 1.21.8 menu blur thing
+    @Override
     public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
     }
 

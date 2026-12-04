@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import me.alpha432.oyvey.event.impl.entity.player.MoveEvent;
 import me.alpha432.oyvey.event.impl.entity.player.TickEvent;
 import me.alpha432.oyvey.event.impl.entity.player.UpdateWalkingPlayerEvent;
+import me.alpha432.oyvey.features.modules.player.VelocityModule;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
@@ -18,6 +19,12 @@ import static me.alpha432.oyvey.util.traits.Util.EVENT_BUS;
 
 @Mixin(LocalPlayer.class)
 public class MixinClientPlayerEntity {
+    @Inject(method = "moveTowardsClosestSpace(DD)V", at = @At("HEAD"), cancellable = true)
+    private void preventBlockPush(double x, double z, CallbackInfo ci) {
+        VelocityModule velocity = VelocityModule.activeFor((LocalPlayer) (Object) this);
+        if (velocity != null && velocity.preventsBlockPush()) ci.cancel();
+    }
+
     @Inject(method = "tick", at = @At("HEAD"))
     private void tickPreHook(CallbackInfo ci) {
         EVENT_BUS.post(new TickEvent.Pre());

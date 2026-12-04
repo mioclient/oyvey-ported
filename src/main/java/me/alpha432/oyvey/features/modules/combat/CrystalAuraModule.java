@@ -151,15 +151,12 @@ public class CrystalAuraModule extends Module {
     }
 
     private boolean safe(Vec3 explosion) {
-        // Use unreduced damage as a deliberately conservative upper bound: armour,
-        // resistance and enchantments can change between the decision and explosion.
         double damage = rawDamage(mc.player, explosion);
         return damage <= maxDamage.getValue()
                 && (!antiSuicide.getValue() || damage < mc.player.getHealth() + mc.player.getAbsorptionAmount());
     }
 
     private double targetDamage(LivingEntity target, Vec3 explosion) {
-        // Raw damage is only an upper-bound estimate; armour and effects reduce it.
         return rawDamage(target, explosion);
     }
 

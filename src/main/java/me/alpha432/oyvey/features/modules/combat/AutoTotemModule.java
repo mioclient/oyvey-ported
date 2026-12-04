@@ -41,7 +41,6 @@ public class AutoTotemModule extends Module {
                 double distance = entity.position().distanceTo(mc.player.position()) / 12;
                 if (distance > 1) continue;
                 double impact = 1 - distance;
-                // Upper bound (hard difficulty, no armour, no blocks).
                 double damage = Math.floor((impact * impact + impact) * 42 + 1) * 1.5;
                 if (currentHealth - damage <= health.getValue()) { explosive = true; break; }
             }
@@ -51,7 +50,6 @@ public class AutoTotemModule extends Module {
         for (int i = 0; i < 36; i++) {
             if (!mc.player.getInventory().getItem(i).is(Items.TOTEM_OF_UNDYING)) continue;
             int slot = i < 9 ? i + 36 : i;
-            // SWAP button 40 is the offhand; it avoids putting anything on the cursor.
             mc.gameMode.handleInventoryMouseClick(0, slot, 40, ClickType.SWAP, mc.player);
             return;
         }
