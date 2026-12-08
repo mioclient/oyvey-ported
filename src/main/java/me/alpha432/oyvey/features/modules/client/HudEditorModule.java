@@ -14,7 +14,7 @@ public class HudEditorModule extends Module {
             disable();
             return;
         }
-        mc.setScreen(HudEditorScreen.getInstance());
+        HudEditorScreen.open(mc.screen);
         disable();
     }
 }
