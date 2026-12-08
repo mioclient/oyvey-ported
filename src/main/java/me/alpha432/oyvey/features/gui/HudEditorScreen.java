@@ -5,6 +5,7 @@ import me.alpha432.oyvey.features.Feature;
 import me.alpha432.oyvey.features.gui.items.buttons.ModuleButton;
 import me.alpha432.oyvey.features.modules.Module;
 import me.alpha432.oyvey.features.modules.client.HudModule;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -21,10 +22,24 @@ public class HudEditorScreen extends Screen {
     private final ArrayList<Widget> components = new ArrayList<>();
     public HudModule currentDragging;
     public boolean anyHover;
+    private Screen lastScreen;
 
     private HudEditorScreen() {
         super(Component.literal("oyvey-hudeditor"));
         load();
+    }
+
+    public static void open(Screen previous) {
+        HudEditorScreen screen = getInstance();
+        screen.lastScreen = previous;
+        Minecraft.getInstance().setScreen(screen);
+    }
+
+    @Override
+    public void onClose() {
+        Screen previous = this.lastScreen;
+        this.lastScreen = null;
+        this.minecraft.setScreen(previous);
     }
 
     private void load() {
