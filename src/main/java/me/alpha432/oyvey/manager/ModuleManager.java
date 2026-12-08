@@ -18,6 +18,7 @@ import me.alpha432.oyvey.features.modules.combat.KillAuraModule;
 import me.alpha432.oyvey.features.modules.combat.CriticalsModule;
 import me.alpha432.oyvey.features.modules.combat.KeyPearlModule;
 import me.alpha432.oyvey.features.modules.hud.CoordinatesHudModule;
+import me.alpha432.oyvey.features.modules.hud.FpsHudModule;
 import me.alpha432.oyvey.features.modules.hud.WatermarkHudModule;
 import me.alpha432.oyvey.features.modules.misc.MCFModule;
 import me.alpha432.oyvey.features.modules.movement.FastAccelModule;
@@ -44,6 +45,7 @@ public class ModuleManager implements Jsonable, Util {
     public void init() {
         register(new WatermarkHudModule());
         register(new CoordinatesHudModule());
+        register(new FpsHudModule());
         register(new HudEditorModule());
         register(new ClickGuiModule());
         register(new NotificationsModule());
